@@ -1540,7 +1540,7 @@ function renderDiagnoses(){
     sub.innerHTML=`
       <div class="prow"><span class="tag s">S</span><span class="items">${S.length?S.map(esc).join('、'):'<span class="miss">症状・徴候（S）が未接続 → S ➔ P を繋ぎましょう</span>'}</span></div>
       ${eRows || `<div class="prow"><span class="tag e">E</span><span class="items">${S.length?'<span class="miss">症状の原因（E）が未接続 → E ➔ S を繋ぎましょう</span>':'<span class="unset">— まず S を繋いでから</span>'}</span></div>`}
-      <div style="margin-top:3px">${(lvs.length&&S.length)?`<span class="ok">✓ 連鎖ができています（${lvs.length+1}段：${lvs.slice().reverse().map(l=>'E'+l).join('→')}${lvs.length?'→':''}S→P）</span>${lvs.length===1?'<br><span class="miss">間にある「途中の変化」を E2 として挟めますか？（原因と症状の間を省略しない）</span>':''}`:'<span class="miss">※ 診断（P）は 症状（S）に、症状は 原因（E）に支えられます</span>'}</div>`;
+      <div style="margin-top:3px">${(lvs.length&&S.length)?`<span class="ok">✓ 連鎖ができています（${lvs.length+1}段：${lvs.slice().reverse().map(l=>'E'+l).join('→')}${lvs.length?'→':''}S→P）</span>${lvs.length===1?'<br><span class="miss">間にある「途中の変化」を挟めますか？（挟んだ情報が新たなE1になります）</span>':''}`:'<span class="miss">※ 診断（P）は 症状（S）に、症状は 原因（E）に支えられます</span>'}</div>`;
     item.appendChild(sub);
     list.appendChild(item);
   });
