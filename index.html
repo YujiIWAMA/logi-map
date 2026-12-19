@@ -339,6 +339,42 @@
   #ccard .cnext:disabled{opacity:.28;cursor:default}
   #ccard .cnext.pulse{animation:cpulse 1.1s ease-in-out infinite;box-shadow:0 0 0 4px rgba(224,144,42,.25)}
   #ccard .csec{border:1px solid var(--rule);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  /* ===== ログビューアー（#viewer のときだけ）===== */
+  body:not(.viewer) .vonly{display:none!important}
+  body.viewer .novw{display:none!important}
+  body.viewer .diagrow .mv{display:none}
+  body.viewer .legend{bottom:74px}
+  #vNow{align-self:center;font-size:13px;color:var(--ink);background:#ffffffee;backdrop-filter:blur(4px);border:1px solid var(--rule);
+    border-left:4px solid var(--ink-soft);border-radius:7px;padding:6px 11px;max-width:min(560px,100%);line-height:1.45}
+  #vNow.k-add{border-left-color:#e8a33d} #vNow.k-del{border-left-color:#c0392b} #vNow.k-block{border-left-color:#c0392b;background:#fbefed}
+  #vNow.k-mod{border-left-color:#3f8ad8} #vNow.k-resume{border-left-color:var(--patient)}
+  #vNow .vn{font-variant-numeric:tabular-nums;color:var(--ink-soft);margin-right:8px;font-size:11.5px}
+  #vFileSel{border:1px solid var(--rule);background:#fff;border-radius:6px;padding:5px 8px;font:inherit;font-size:12px;max-width:220px}
+  #vBar{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;display:flex;align-items:center;gap:8px;background:#ffffffee;
+    backdrop-filter:blur(4px);border:1px solid var(--rule);border-radius:9px;padding:8px 12px;box-shadow:var(--shadow)}
+  #vBar button{border:1px solid var(--rule);background:#fff;border-radius:6px;padding:5px 9px;font-size:13px;cursor:pointer;color:var(--ink);font-family:inherit;min-width:34px}
+  #vBar button:hover{border-color:var(--ink)} #vBar button:disabled{opacity:.35;cursor:default}
+  #vBar #vPlay{min-width:84px;font-weight:700;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  #vBar select{border:1px solid var(--rule);border-radius:6px;padding:4px;font:inherit;font-size:12px;background:#fff}
+  .vtrack{position:relative;flex:1;min-width:120px;height:26px;display:flex;align-items:center}
+  .vtrack input{position:relative;z-index:2;width:100%;margin:0;background:transparent;accent-color:var(--ink)}
+  #vTicks{position:absolute;left:8px;right:8px;top:0;bottom:0;pointer-events:none}
+  #vTicks i{position:absolute;top:2px;width:2px;height:6px;border-radius:1px;transform:translateX(-1px)}
+  #vTicks i.k-block{background:#c0392b;height:8px} #vTicks i.k-del{background:#8f8a80} #vTicks i.k-resume{background:var(--patient);top:0;height:26px;width:1px;opacity:.5}
+  #vPos,#vTime{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #vPanel .vmeta{font-size:12px;line-height:1.6;color:var(--ink-soft);margin-bottom:10px}
+  #vPanel .vmeta b{color:var(--ink);font-size:13.5px}
+  #vPanel .vnote{font-size:11.5px;color:var(--accent);background:#f6e6e4;border-radius:6px;padding:7px 9px;margin-bottom:10px;line-height:1.55}
+  #vPanel .vleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--ink-soft);margin-bottom:10px}
+  #vPanel .vleg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+  #vList{list-style:none;font-size:12px}
+  #vList li{display:flex;gap:7px;padding:5px 6px;border-radius:6px;cursor:pointer;border-left:3px solid transparent;line-height:1.45}
+  #vList li:hover{background:var(--rule-soft)}
+  #vList li.on{background:#fff8ec;box-shadow:0 0 0 1px #e8a33d inset}
+  #vList li .tm{flex:none;color:var(--ink-soft);font-variant-numeric:tabular-nums;min-width:38px}
+  #vList li.k-add{border-left-color:#e8a33d} #vList li.k-mod{border-left-color:#3f8ad8} #vList li.k-del{border-left-color:#8f8a80}
+  #vList li.k-block{border-left-color:#c0392b;color:#7a2e28;background:#fbefed} #vList li.k-block.on{background:#f6dcd8}
+  #vList li.k-resume{border-left-color:var(--patient);color:var(--patient);font-weight:700}
   #ccard .cskip{margin-left:auto;border:none;background:none;color:var(--ink-soft);font-size:12px;cursor:pointer;text-decoration:underline;font-family:inherit}
 </style>
 </head>
@@ -348,11 +384,18 @@
     <h1>関連図</h1>
     <div class="sub">情報を置き、つながりを判断し、全体像から看護課題を導く</div>
   </div>
-  <button class="tutbtn" id="tutBtn" type="button">❓ 使い方（チュートリアル）</button>
+  <button class="tutbtn novw" id="tutBtn" type="button">❓ 使い方（チュートリアル）</button>
 </header>
 
 <main>
-  <section class="panel left">
+  <section class="panel left vonly" id="vPanel">
+    <div class="eyebrow">作図の記録</div>
+    <div class="vmeta" id="vMeta">右上の「📁 ファイルを開く」から、学生の保存ファイル（JSON）を開いてください。複数まとめて開けます（画面にドラッグ＆ドロップでも可）。</div>
+    <div class="vnote" id="vNote" style="display:none"></div>
+    <div class="vleg"><span style="--c:#e8a33d">追加</span><span style="--c:#3f8ad8">変更・移動</span><span style="--c:#8f8a80">削除</span><span style="--c:#c0392b">作法通知</span></div>
+    <ol id="vList"></ol>
+  </section>
+  <section class="panel left novw">
     <div class="eyebrow">情報を置く</div>
     <div class="seg" id="typeSeg">
       <button data-t="patient" class="on"><span class="dot"></span>患者情報</button>
@@ -439,23 +482,27 @@
 
   <section class="panel stage" style="padding:0">
     <div id="stageTop">
+      <div id="vNow" class="vonly">ファイルを開くと、ここに各コマの操作が表示されます</div>
       <div class="toolbar">
-        <span class="astate" id="autosaveState">自動保存：準備中</span>
-        <span class="astate" id="fileState" style="display:none"></span>
-        <button id="newBtn" title="新しい白紙のシートで描き始めます">📄 新規</button>
-        <button id="saveBtn" class="print">💾 保存</button>
-        <button id="saveAsBtn" style="display:none" title="別のファイルとして保存します">別名で保存</button>
-        <button id="openBtn">📁 開く</button>
+        <span class="astate novw" id="autosaveState">自動保存：準備中</span>
+        <span class="astate novw" id="fileState" style="display:none"></span>
+        <select id="vFileSel" class="vonly" title="表示する学生のファイル"></select>
+        <button id="vOpenBtn" class="vonly print">📁 ファイルを開く</button>
+        <button class="novw" id="newBtn" title="新しい白紙のシートで描き始めます">📄 新規</button>
+        <button id="saveBtn" class="print novw">💾 保存</button>
+        <button class="novw" id="saveAsBtn" style="display:none" title="別のファイルとして保存します">別名で保存</button>
+        <button class="novw" id="openBtn">📁 開く</button>
         <span class="zoomgrp"><button id="zoomOut" title="縮小（−）">－</button><button id="zoomPct" title="100%に戻す">100%</button><button id="zoomIn" title="拡大（＋）">＋</button></span>
         <button id="fitBtn">全体表示</button>
-        <button id="reviewBtn" class="print">🔎 ふりかえる</button>
+        <button id="reviewBtn" class="print novw">🔎 ふりかえる</button>
         <button id="printBtn" class="print">🖶 印刷 / PDF</button>
-        <button id="pptxBtn" title="PowerPoint（.pptx）で編集できる形で書き出します">📊 PPT</button>
+        <button class="novw" id="pptxBtn" title="PowerPoint（.pptx）で編集できる形で書き出します">📊 PPT</button>
       </div>
     </div>
     <input type="file" id="openFile" accept="application/json,.json" style="display:none">
+    <input type="file" id="vFile" accept="application/json,.json" multiple style="display:none">
     <div id="cy"></div>
-    <div id="resumeBanner">
+    <div id="resumeBanner" class="novw">
       <div class="rb-title">前回の途中保存があります</div>
       <div class="rb-meta" id="rbMeta"></div>
       <div class="rb-btns">
@@ -467,6 +514,14 @@
     <div class="empty-hint" id="emptyHint">
       <span class="big">まだ何も置かれていません</span>
       左のパネルから、まず患者情報を置き、続けて情報・看護診断・看護ケアを置いてみましょう。
+    </div>
+    <div id="vBar" class="vonly">
+      <button id="vFirst" title="最初へ（Home）">⏮</button><button id="vPrev" title="1コマ戻る（←）">◀</button>
+      <button id="vPlay" title="再生／一時停止（スペース）">▶ 再生</button>
+      <button id="vNext" title="1コマ進む（→）">▶</button><button id="vLast" title="最後へ（End）">⏭</button>
+      <div class="vtrack"><div id="vTicks"></div><input type="range" id="vSlider" min="0" max="0" value="0" step="1"></div>
+      <span id="vPos">0 / 0</span><span id="vTime"></span>
+      <select id="vSpeed" title="再生速度"><option value="0.5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option><option value="4">4倍</option></select>
     </div>
     <div class="legend">
       <button type="button" class="lgtoggle" id="lgToggle" title="凡例をたたむ／ひらく">凡例 ▾</button>
@@ -572,7 +627,71 @@ const interactionLog=[];
 let tutActive=false;   // チュートリアル中は、作図ログ・自動保存に書き込まない
 let dirty=false;   // 最後にファイルへ保存してから、図に変更があるか（「新規」で確認に使う）
 const NO_CHANGE_ACTIONS=new Set(['panel_focus','export_pptx','save_json','load_json','export_print','open_review','phase_click','resume_autosave','new_sheet','print_blocked_missing_care']);
-function log(a,p){ if(tutActive) return; interactionLog.push({t:Date.now(),action:a,...p}); if(!NO_CHANGE_ACTIONS.has(a)) dirty=true; scheduleAutosave(); }
+/* ログビューアー（教員用）：URL の末尾に #viewer（または ?viewer）を付けたときだけ起動する。学習者の画面には出ない */
+const VIEWER = location.hash==='#viewer' || new URLSearchParams(location.search).has('viewer');
+function log(a,p){ if(tutActive||VIEWER) return; interactionLog.push({t:Date.now(),action:a,...p}); if(!NO_CHANGE_ACTIONS.has(a)){ dirty=true; histQueue(a,p); } scheduleAutosave(); }
+
+/* ============================================================
+   作図の記録（差分）— ログビューアーでコマ送り再生するためのデータ
+   ・操作のたびに図の状態を比べ、変わった所だけを1コマとして記録する
+   ・20コマごとに図全体（キーフレーム）を挟む（途中から組み立てられ、壊れにくい）
+   ・保存JSON・自動保存に history として同梱。学習者の画面には何も表示しない
+   ============================================================ */
+const HISTORY_VERSION=1, KEY_EVERY=20;
+let drawHist=[], histLast=null, histPending=[], histTimer=null, histSinceKey=0;
+const HIST_DERIVED=new Set(['pes_role','goal_edge_kind']);          // 他の操作に伴って自動で起きる記録（コマの見出しにはしない）
+const HIST_NODIFF=new Set(['blocked_edge','blocked_add','resume_session']);   // 図は変わらなくてもコマとして残す
+const EMPTY_STATE={nodes:{},edges:{},order:[],seq:0};
+const cleanObj=o=>JSON.parse(JSON.stringify(o));
+function snapState(){
+  const nodes={}, edges={};
+  cy.nodes().forEach(n=>{ const d=n.data();
+    nodes[n.id()]=cleanObj({id:n.id(),base:d.base,ntype:d.ntype,carekind:d.carekind,pname:d.pname,page:d.page,pdisease:d.pdisease,
+      supp:(d.supp&&d.supp.length)?d.supp:undefined,isbg:d.isbg||undefined,dxtype:d.dxtype,aim:d.aim||undefined,stype:d.stype,
+      x:Math.round(n.position('x')),y:Math.round(n.position('y'))}); });
+  cy.edges().forEach(e=>{ edges[e.id()]=cleanObj({id:e.id(),source:e.data('source'),target:e.data('target'),gmode:e.data('gmode'),potential:e.hasClass('potential')||undefined}); });
+  return {nodes,edges,order:[...diagnosisOrder],seq:nodeSeq};
+}
+function diffState(a,b){
+  const d={};
+  const sec=(A,B,k)=>{ const add=[],del=[],mod=[];
+    for(const id in B){ if(!(id in A)) add.push(B[id]); else if(JSON.stringify(A[id])!==JSON.stringify(B[id])) mod.push(B[id]); }
+    for(const id in A) if(!(id in B)) del.push(id);
+    if(add.length) d[k+'A']=add; if(del.length) d[k+'D']=del; if(mod.length) d[k+'M']=mod; };
+  sec(a.nodes,b.nodes,'n'); sec(a.edges,b.edges,'e');
+  if(a.order.join()!==b.order.join()) d.o=b.order;
+  if(a.seq!==b.seq) d.s=b.seq;
+  return d;
+}
+function applyDiff(st,d){
+  const s={nodes:{...st.nodes},edges:{...st.edges},order:st.order,seq:st.seq};
+  (d.nD||[]).forEach(id=>delete s.nodes[id]); (d.eD||[]).forEach(id=>delete s.edges[id]);
+  [...(d.nA||[]),...(d.nM||[])].forEach(r=>s.nodes[r.id]=r);
+  [...(d.eA||[]),...(d.eM||[])].forEach(r=>s.edges[r.id]=r);
+  if(d.o) s.order=d.o; if(d.s!==undefined) s.seq=d.s;
+  return s;
+}
+/* 記録から、各コマの図の状態を組み立てる */
+function replayHistory(frames){ const out=[]; let st=EMPTY_STATE;
+  frames.forEach(f=>{ st=f.k?f.k:(f.d?applyDiff(st,f.d):st); out.push(st); }); return out; }
+function histQueue(a,p){
+  if(tutActive||VIEWER) return;
+  histPending.push({a,p});
+  if(!histTimer) histTimer=setTimeout(histFlush,0);   // 1回の操作で起きた変化をまとめて1コマにする
+}
+function histFlush(){
+  histTimer=null; const pend=histPending; histPending=[];
+  if(!pend.length||tutActive||VIEWER) return;
+  const main=[...pend].reverse().find(x=>!HIST_DERIVED.has(x.a))||pend[pend.length-1];
+  const cur=snapState(), d=diffState(histLast||EMPTY_STATE,cur), empty=!Object.keys(d).length;
+  if(empty&&!HIST_NODIFF.has(main.a)) return;
+  const f={t:Date.now(),a:main.a}; if(main.p&&Object.keys(main.p).length) f.p=cleanObj(main.p);
+  if(!empty){
+    if(!drawHist.length||histSinceKey>=KEY_EVERY){ f.k=cur; histSinceKey=0; } else { f.d=d; histSinceKey++; }
+  }
+  drawHist.push(f); histLast=cur;
+}
+function histReset(){ drawHist=[]; histLast=null; histPending=[]; clearTimeout(histTimer); histTimer=null; histSinceKey=0; }
 
 /* ---- Cytoscape ---- */
 /* 本画面とチュートリアルで共用するスタイル */
@@ -607,6 +726,14 @@ const CY_STYLE=[
     { selector:'node.focusmiss', style:{'underlay-color':'#c0392b','underlay-opacity':.28,'underlay-padding':9,'underlay-shape':'round-rectangle','border-color':'#c0392b','border-width':3}},
     { selector:'node.hl', style:{'underlay-color':'#e8a33d','underlay-opacity':.4,'underlay-padding':8,'underlay-shape':'round-rectangle','border-color':'#e8a33d','border-width':3}},
     { selector:'node.hl.hlb', style:{'underlay-opacity':.25,'underlay-padding':12}},
+    /* ログビューアー：そのコマで 追加＝オレンジ／変更・移動＝青／削除＝赤（消える直前）／作法通知＝赤 */
+    { selector:'node.vAdd', style:{'underlay-color':'#e8a33d','underlay-opacity':.5,'underlay-padding':11,'underlay-shape':'round-rectangle'}},
+    { selector:'edge.vAdd', style:{'underlay-color':'#e8a33d','underlay-opacity':.55,'underlay-padding':6,'z-index':20}},
+    { selector:'node.vMod', style:{'underlay-color':'#3f8ad8','underlay-opacity':.35,'underlay-padding':10,'underlay-shape':'round-rectangle'}},
+    { selector:'edge.vMod', style:{'underlay-color':'#3f8ad8','underlay-opacity':.4,'underlay-padding':5,'z-index':20}},
+    { selector:'node.vDel', style:{'underlay-color':'#c0392b','underlay-opacity':.45,'underlay-padding':11,'underlay-shape':'round-rectangle','opacity':.5}},
+    { selector:'edge.vDel', style:{'underlay-color':'#c0392b','underlay-opacity':.5,'underlay-padding':6,'opacity':.5}},
+    { selector:'node.vBlock', style:{'underlay-color':'#c0392b','underlay-opacity':.35,'underlay-padding':11,'underlay-shape':'round-rectangle','border-color':'#c0392b','border-width':3}},
     { selector:'node:selected', style:{'border-color':'#23201b','border-width':3}},
     /* 直交ルーティング：経路は ORouter が計算し、折れ点を segments で与える（下の taxi は計算前の仮表示） */
     { selector:'edge', style:{
@@ -956,14 +1083,15 @@ cy.on('free','node',()=>{ ORouter.dragging=false; scheduleSpread(); });   // 置
 let linkSource=null;
 cy.on('tap','node',evt=>{
   const n=evt.target;
+  if(VIEWER) return;
   if(!coachAllowNodeTap(n)) return;
   if(isStandalone(n)){ if(linkSource){ addEdge(linkSource.id(),n.id()); linkSource.unselect(); linkSource=null; } else { showToast(KATA.standalone(n)); n.unselect(); } return; }
   if(linkSource&&linkSource.id()!==n.id()){ addEdge(linkSource.id(),n.id(),{potential:false}); linkSource.unselect(); linkSource=null; }
   else if(linkSource&&linkSource.id()===n.id()){ linkSource=null; }
   else linkSource=n;
 });
-cy.on('dragfree','node',()=>{ if(!tutActive) dirty=true; });
-cy.on('tap','edge',evt=>{ if(tutActive) return; const e=evt.target; e.toggleClass('potential'); e.data('actual',!e.hasClass('potential')); log('toggle_edge',{id:e.id()}); });
+cy.on('dragfree','node',evt=>{ if(!tutActive&&!VIEWER){ dirty=true; histQueue('move_node',{id:evt.target.id()}); } });
+cy.on('tap','edge',evt=>{ if(tutActive||VIEWER) return; const e=evt.target; e.toggleClass('potential'); e.data('actual',!e.hasClass('potential')); log('toggle_edge',{id:e.id()}); });
 cy.on('tap',evt=>{ if(evt.target===cy){ linkSource=null; hideCtx(); clearFocus(); } });
 
 /* ============================================================
@@ -982,7 +1110,7 @@ document.addEventListener('click',e=>{ if(!ctx.contains(e.target)) hideCtx(); })
 window.addEventListener('scroll',hideCtx,true);
 
 cy.on('cxttap','edge',evt=>{
-  if(tutActive) return;
+  if(tutActive||VIEWER) return;
   const e=evt.target, oe=evt.originalEvent; evt.preventDefault&&evt.preventDefault();
   ctx.innerHTML='';
   const role=e.data('pes');
@@ -1016,7 +1144,7 @@ cy.on('cxttap','edge',evt=>{
 cy.on('cxttap','node',evt=>{
   const n=evt.target, oe=evt.originalEvent;
   ctx.innerHTML='';
-  if(tutActive) return;
+  if(tutActive||VIEWER) return;
   if(isInfoNode(n)||isBgNode(n)){
     ctx.appendChild(mkbtn('根拠データ（主観・客観）を追加・編集…',()=>{ hideCtx(); openSupp(n.id()); }));
     ctx.appendChild(mkbtn(isBgNode(n)?'区分を「症状・原因など」に戻す':'区分を「背景（生活状況）」にする',()=>{ hideCtx(); setBackground(n,!isBgNode(n)); }));
@@ -1968,7 +2096,8 @@ function serialize(){
     potential:e.hasClass('potential')
   }));
   return { app:'kanrenzu-workbench', version:SAVE_VERSION, savedAt:new Date().toISOString(),
-    nodeSeq, diagnosisOrder:[...diagnosisOrder], nodes, edges, interactionLog:[...interactionLog] };
+    nodeSeq, diagnosisOrder:[...diagnosisOrder], nodes, edges, interactionLog:[...interactionLog],
+    history:{v:HISTORY_VERSION,frames:drawHist} };
 }
 /* ============================================================
    保存（JSON）
@@ -2015,7 +2144,7 @@ document.getElementById('saveBtn').onclick=()=>saveDiagram(false);
 document.getElementById('saveAsBtn').onclick=()=>saveDiagram(true);
 /* 新規シート：保存していない変更があれば、先に保存するかを確認してから白紙にする */
 async function newSheet(){
-  if(tutActive) return;
+  if(tutActive||VIEWER) return;
   if(cy.nodes().length){
     if(dirty){
       if(confirm('保存していない変更があります。\n保存してから新しいシートにしますか？\n\n［OK］保存してから新規　［キャンセル］保存しないで進む')){
@@ -2026,6 +2155,7 @@ async function newSheet(){
   hideCtx(); closeSupp();
   cy.elements().remove(); diagnosisOrder=[]; nodeSeq=0; linkSource=null;
   interactionLog.length=0;                       // 新しいシートの作図ログは、ここから始まる
+  histReset();                                   // 作図の記録（差分）も、ここから始まる
   fileHandle=null; dirty=false; setFileState();
   cClearForms(); cResetCareKind(); setDxSeg('actual'); selectType('patient'); refresh(); renderDiagnoses();
   log('new_sheet',{});
@@ -2033,7 +2163,7 @@ async function newSheet(){
   setAutosaveState(autosaveEnabled?'自動保存：オン':'自動保存：準備中');
 }
 document.getElementById('newBtn').onclick=newSheet;
-document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&!tutActive){ e.preventDefault(); saveDiagram(false); } });
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&!tutActive&&!VIEWER){ e.preventDefault(); saveDiagram(false); } });
 
 function openParsed(text,handle){
   let d; try{ d=JSON.parse(text); }catch(e){ alert('ファイルを読み込めませんでした（JSON形式ではありません）。'); return; }
@@ -2083,7 +2213,7 @@ function convertPatientGoal(d){
   d.nodes.push({data:{id,ntype:'ltgoal',base:P.data.pgoal},position:{x:P.position.x+260,y:P.position.y}});
   delete P.data.pgoal; return d;
 }
-function applyData(d){
+function applyData(d,opts){
   d=convertPatientGoal(convertGoalNodes(d));
   cy.elements().remove();
   const nodes=d.nodes.map(n=>{
@@ -2108,12 +2238,21 @@ function applyData(d){
   nodeSeq=d.nodeSeq||cy.nodes().length;
   diagnosisOrder=(d.diagnosisOrder||[]).filter(id=>!cy.getElementById(id).empty());
   relabelDiagnoses();
-  refresh(); spreadEndpoints(); cy.fit(null,50);
+  refresh(); spreadEndpoints(); if(!(opts&&opts.noFit)) cy.fit(null,50);
 }
 function loadData(d){
   applyData(d);
   // 保存時までの操作ログを引き継ぐ（再保存しても、それまでの作図プロセスが失われないように）
   if(Array.isArray(d.interactionLog)){ interactionLog.length=0; interactionLog.push(...d.interactionLog); }
+  // 作図の記録（差分）を引き継ぐ。記録のない旧ファイルは、この時点の図をキーフレームとして記録を始める
+  histReset();
+  drawHist=(d.history&&Array.isArray(d.history.frames))?d.history.frames.slice():[];
+  for(let i=drawHist.length-1;i>=0&&!drawHist[i].k;i--) if(drawHist[i].d) histSinceKey++;
+  const cur=snapState(), last=drawHist.length?replayHistory(drawHist).pop():null;
+  if(!last) drawHist.push({t:Date.now(),a:'load_json',k:cur});
+  else if(Object.keys(diffState(last,cur)).length){ drawHist.push({t:Date.now(),a:'load_fix',k:cur}); histSinceKey=0; }
+  else drawHist.push({t:Date.now(),a:'resume_session'});   // 作業の再開（ビューアーでは経過時間に空白を含めない）
+  histLast=cur;
   log('load_json',{nodes:cy.nodes().length,edges:cy.edges().length});
 }
 
@@ -2373,7 +2512,7 @@ async function exportPptx(){
 document.getElementById('pptxBtn').onclick=exportPptx;
 
 if(document.fonts&&document.fonts.ready){ document.fonts.ready.then(()=>{ cy.style().update(); cy.nodes().forEach(n=>n.data('label',n.data('label'))); scheduleSpread(); }); }
-window.addEventListener('load',()=>{ document.getElementById('nodeText').focus(); setPhase('input'); initAutosave(); });
+window.addEventListener('load',()=>{ if(VIEWER) return; document.getElementById('nodeText').focus(); setPhase('input'); initAutosave(); });
 
 /* ============================================================
    ・PESは結線の位置から自動判定：P へ入る矢印=S（症状→診断）、
@@ -2502,6 +2641,7 @@ function coachEnd(reason){
   cy.userPanningEnabled(true); cy.userZoomingEnabled(true); cy.autoungrabify(false);
   cy.nodes().removeClass('hl hlb');
   applyData(COACH.snap);                      // 退避しておいた図を元に戻す
+  histLast=snapState(); histPending=[];       // チュートリアル中の変化は記録に残さない
   cClearForms(); cResetCareKind(); setDxSeg('actual'); selectType(cy.nodes('[ntype="patient"]').length?'info':'patient');
   setPhase(COACH.phase);
   interactionLog.push(completed?{t:Date.now(),action:'tutorial_complete'}:{t:Date.now(),action:'tutorial_exit',step,total:COACH_STEPS.length,reason:reason||'skip'});
@@ -2616,6 +2756,190 @@ function coachLayout(){
   else{ card.style.left=Math.max(12,Math.min(cr.left+12,W-cw-12))+'px'; card.style.top=Math.max(12,cr.bottom-ch-12)+'px'; }
 }
 cq('#tutBtn').addEventListener('click',coachStart);
+
+/* ============================================================
+   ログビューアー（教員用・#viewer のときだけ）
+   ・学生の保存JSONを開き、作図の記録（差分）を1コマずつ再生する
+   ・そのコマで 追加＝オレンジ／変更・移動＝青／削除＝赤く光ってから消える／作法通知＝関係するノードが赤
+   ・右パネル（達成度・点検）は、そのコマ時点の図で表示される
+   ・閲覧専用：図の編集・自動保存はしない
+   ============================================================ */
+const V={files:[],file:null,idx:0,timer:null,delT:null,speed:1,playing:false};
+const V_TYPE={patient:'患者情報',info:'情報',diagnosis:'看護診断',care:'看護ケア',strength:'強み・資源',hope:'望み',ltgoal:'長期目標',stgoal:'短期目標'};
+const V_BLOCK={source_is_diagnosis:'看護診断から矢印を出そうとした',target_is_patient:'患者情報へ矢印を入れようとした',
+  target_is_care:'原因から看護ケアへ矢印を引こうとした（向きが逆）',care_to_non_info:'看護ケアの矢印を原因・症状以外へ向けようとした',
+  standalone:'望み・目標を矢印でつなごうとした',bg_to_diagnosis:'背景を看護診断へ直接つなごうとした',
+  target_is_strength:'強み・資源へ矢印を入れようとした',strength_to_non_goal:'強み・資源を目標指向型以外の診断へつなごうとした',
+  no_patient:'患者情報より先に、他の情報を置こうとした'};
+function stateToData(st){
+  return {nodeSeq:st.seq,diagnosisOrder:st.order,
+    nodes:Object.values(st.nodes).map(r=>{ const {x,y,...data}=r; return {data,position:{x,y}}; }),
+    edges:Object.values(st.edges).map(r=>{ const {potential,...data}=r; return {data:{...data,actual:!potential},potential:!!potential}; })};
+}
+const vFmt=ms=>{ const s=Math.round(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
+function vPrepare(name,d){
+  let frames=(d.history&&Array.isArray(d.history.frames))?d.history.frames:[], note='';
+  if(!frames.length){
+    applyData(d,{noFit:true});
+    frames=[{t:Date.parse(d.savedAt)||Date.now(),a:'no_history',k:snapState()}];
+    note='このファイルには作図の記録がありません（記録機能を入れる前に保存されたファイルです）。最後の図だけを表示します。';
+  }
+  const states=replayHistory(frames), el=[0];
+  for(let i=1;i<frames.length;i++){
+    const gap=frames[i].t-frames[i-1].t, brk=['resume_session','load_json','load_fix'].includes(frames[i].a);
+    el.push(el[i-1]+(brk?0:Math.max(0,gap)));                     // 作業の再開までの空白（翌日など）は経過時間に含めない
+  }
+  const p=Object.values(states[states.length-1].nodes).find(r=>r.ntype==='patient');
+  return {name,frames,states,el,note,pname:p&&p.pname||'',savedAt:d.savedAt};
+}
+function vName(i,id){
+  const F=V.file, r=(F.states[i]&&F.states[i].nodes[id])||(i>0&&F.states[i-1].nodes[id]);
+  if(!r) return '（不明）'; return r.ntype==='patient'?'患者情報':(r.base||'');
+}
+function vEdgeName(i,id){
+  const F=V.file, r=(F.states[i]&&F.states[i].edges[id])||(i>0&&F.states[i-1].edges[id]);
+  return r?`${vName(i,r.source)} ➔ ${vName(i,r.target)}`:'';
+}
+function vDesc(i){
+  const F=V.file, f=F.frames[i], p=f.p||{}, nm=id=>vName(i,id), st=F.states[i];
+  switch(f.a){
+    case 'add_node':{ const r=st.nodes[p.id], t=r?r.ntype:p.type;
+      let lab=V_TYPE[t]||'情報'; if(t==='info'&&r&&r.isbg) lab='背景'; if(t==='care'&&r&&r.carekind) lab+='（'+r.carekind+'）';
+      if(t==='diagnosis'&&r) lab+='〔'+(DX_TYPES[r.dxtype]||DX_TYPES.actual).name+'〕';
+      return {k:'add',txt:`${lab}を置いた：${nm(p.id)}`}; }
+    case 'add_edge': return {k:'add',txt:`線を引いた：${nm(p.source)} ➔ ${nm(p.target)}`};
+    case 'delete_node': return {k:'del',txt:`削除した：${nm(p.id)}`};
+    case 'delete_edge': return {k:'del',txt:`線を削除した：${vEdgeName(i,p.id)}`};
+    case 'toggle_edge':{ const e=st.edges[p.id]; return {k:'mod',txt:`${e&&e.potential?'点線（可能性）':'実線（実在）'}に切り替えた：${vEdgeName(i,p.id)}`}; }
+    case 'move_node': return {k:'mod',txt:`位置を動かした：${nm(p.id)}`};
+    case 'blocked_edge': return {k:'block',txt:`⚠ 作法通知：${V_BLOCK[p.reason]||p.reason}（${nm(p.source)} ➔ ${nm(p.target)}）`};
+    case 'blocked_add': return {k:'block',txt:`⚠ 作法通知：${V_BLOCK[p.reason]||p.reason}`};
+    case 'add_supp': return {k:'mod',txt:`${p.kind==='subj'?'主観':'客観'}データを追加：${nm(p.id)}`};
+    case 'delete_supp': return {k:'mod',txt:`根拠データを削除：${nm(p.id)}`};
+    case 'set_background': return {k:'mod',txt:`区分を「${p.on?'背景':'症状・原因など'}」に変更：${nm(p.id)}`};
+    case 'dx_type': return {k:'mod',txt:`診断の型を「${(DX_TYPES[p.dxtype]||{}).name||p.dxtype}」に変更：${nm(p.id)}`};
+    case 'edit_aim': return {k:'mod',txt:`目指す姿を編集：${nm(p.id)}`};
+    case 'goal_edge_role': return {k:'mod',txt:`矢印を「${p.mode==='evidence'?'根拠（S）':'脅かす'}」に切り替えた`};
+    case 'reorder_diagnosis': return {k:'mod',txt:'看護診断の優先順位を並べ替えた'};
+    case 'resume_session': return {k:'resume',txt:'── 作業を再開（保存ファイル／途中保存から）──'};
+    case 'load_json': return {k:'resume',txt:'── 記録開始（ここより前の過程は記録されていません）──'};
+    case 'load_fix': return {k:'resume',txt:'── ファイル読み込み時の補正 ──'};
+    case 'no_history': return {k:'resume',txt:'最後の図（作図の記録なし）'};
+    default: return {k:'mod',txt:f.a};
+  }
+}
+function vMarks(i){
+  const F=V.file, f=F.frames[i], d=diffState(i>0?F.states[i-1]:EMPTY_STATE,F.states[i]);
+  if(['resume_session','load_json','load_fix','no_history'].includes(f.a)) return;
+  cy.batch(()=>{
+    [...(d.nA||[]),...(d.eA||[])].forEach(r=>cy.getElementById(r.id).addClass('vAdd'));
+    [...(d.nM||[]),...(d.eM||[])].forEach(r=>cy.getElementById(r.id).addClass('vMod'));
+    if(f.a==='blocked_edge'&&f.p){ cy.getElementById(f.p.source).addClass('vBlock'); cy.getElementById(f.p.target).addClass('vBlock'); }
+  });
+}
+function vRender(i){ applyData(stateToData(V.file.states[i]),{noFit:true}); vMarks(i); }
+function vShow(i,animate){
+  const F=V.file; if(!F) return;
+  i=Math.max(0,Math.min(F.frames.length-1,i));
+  clearTimeout(V.delT);
+  const d=animate&&i===V.idx+1?diffState(F.states[V.idx],F.states[i]):null;
+  V.idx=i; vUI();
+  if(d&&(d.nD||d.eD)){        // 削除：消える前の図で、消える所を赤く光らせてから次の図へ
+    cy.batch(()=>{ (d.nD||[]).forEach(id=>{ const n=cy.getElementById(id); n.addClass('vDel'); n.connectedEdges().addClass('vDel'); });
+                   (d.eD||[]).forEach(id=>cy.getElementById(id).addClass('vDel')); });
+    V.delT=setTimeout(()=>vRender(i),Math.max(250,650/V.speed));
+  }else vRender(i);
+}
+function vUI(){
+  const F=V.file, n=F?F.frames.length:0, i=V.idx;
+  document.getElementById('vSlider').max=Math.max(0,n-1); document.getElementById('vSlider').value=i;
+  document.getElementById('vPos').textContent=n?`${i+1} / ${n}`:'0 / 0';
+  ['vFirst','vPrev'].forEach(id=>document.getElementById(id).disabled=!n||i===0);
+  ['vNext','vLast'].forEach(id=>document.getElementById(id).disabled=!n||i===n-1);
+  document.getElementById('vPlay').disabled=n<2;
+  document.getElementById('vPlay').textContent=V.playing?'⏸ 一時停止':'▶ 再生';
+  if(!F) return;
+  const f=F.frames[i], ds=vDesc(i), when=new Date(f.t);
+  document.getElementById('vTime').textContent=`経過 ${vFmt(F.el[i])}`;
+  const now=document.getElementById('vNow'); now.className='k-'+ds.k;
+  now.innerHTML=`<span class="vn">${i+1} / ${n}コマ ・ ${when.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>${esc(ds.txt)}`;
+  const list=document.getElementById('vList');
+  list.querySelectorAll('li.on').forEach(x=>x.classList.remove('on'));
+  const li=list.children[i]; if(li){ li.classList.add('on'); li.scrollIntoView({block:'nearest'}); }
+}
+function vBuildList(){
+  const F=V.file, list=document.getElementById('vList'), ticks=document.getElementById('vTicks'), n=F.frames.length;
+  list.innerHTML=F.frames.map((f,i)=>{ const ds=vDesc(i); return `<li class="k-${ds.k}" data-i="${i}"><span class="tm">${vFmt(F.el[i])}</span><span>${esc(ds.txt)}</span></li>`; }).join('');
+  ticks.innerHTML=n<2?'':F.frames.map((f,i)=>{ const k=vDesc(i).k; return ['block','del','resume'].includes(k)&&i>0?`<i class="k-${k}" style="left:${i/(n-1)*100}%"></i>`:''; }).join('');
+  const blocks=F.frames.filter((f,i)=>vDesc(i).k==='block').length, dels=F.frames.filter((f,i)=>vDesc(i).k==='del').length;
+  const last=F.states[n-1];
+  document.getElementById('vMeta').innerHTML=`<b>${esc(F.pname||F.name)}</b><br>${esc(F.name)}<br>`+
+    `操作 ${n}コマ ・ 作業時間 約${vFmt(F.el[n-1])}<br>最終の図：情報 ${Object.keys(last.nodes).length} ・ 線 ${Object.keys(last.edges).length}<br>`+
+    `作法通知 ${blocks}回 ・ 削除 ${dels}回`+(F.savedAt?`<br>保存：${esc(new Date(F.savedAt).toLocaleString('ja-JP'))}`:'');
+  const nt=document.getElementById('vNote'); nt.style.display=F.note?'':'none'; nt.textContent=F.note;
+}
+function vStop(){ V.playing=false; clearTimeout(V.timer); vUI(); }
+function vTick(){ if(!V.playing) return; if(V.idx>=V.file.frames.length-1){ vStop(); return; }
+  vShow(V.idx+1,true); V.timer=setTimeout(vTick,1300/V.speed); }
+function vPlay(){ if(!V.file||V.file.frames.length<2) return;
+  if(V.playing){ vStop(); return; }
+  if(V.idx>=V.file.frames.length-1) vShow(0);
+  V.playing=true; vUI(); V.timer=setTimeout(vTick,700/V.speed); }
+function vSelect(k){
+  vStop(); V.file=V.files[k]; if(!V.file) return;
+  document.getElementById('vFileSel').value=k;
+  vBuildList();
+  V.idx=V.file.frames.length-1; vRender(V.idx); fitView();     // 完成図が収まる倍率に合わせてから、最初のコマへ
+  vShow(0);
+}
+function vFillSel(){
+  document.getElementById('vFileSel').innerHTML=V.files.map((f,k)=>`<option value="${k}">${esc(f.pname?f.pname+'（'+f.name+'）':f.name)}</option>`).join('');
+}
+async function vOpenFiles(files){
+  const start=V.files.length;
+  for(const f of files){
+    try{ const d=JSON.parse(await f.text());
+      if(!d||d.app!=='kanrenzu-workbench'||!Array.isArray(d.nodes)) throw new Error('not kanrenzu');
+      V.files.push(vPrepare(f.name,d));
+    }catch(e){ alert(`「${f.name}」は、この関連図ツールの保存ファイルではないようです。`); }
+  }
+  vFillSel(); if(V.files.length>start) vSelect(start);
+}
+function vInit(){
+  document.body.classList.add('viewer');
+  document.title='関連図 ログビューアー';
+  document.querySelector('header h1').textContent='関連図 ログビューアー';
+  document.querySelector('header .sub').textContent='学生の保存ファイルを開き、作図の過程をコマ送りで確かめる（閲覧専用）';
+  document.getElementById('emptyHint').innerHTML='<span class="big">保存ファイルを開いてください</span>右上の「📁 ファイルを開く」、または画面へのドラッグ＆ドロップで、学生の関連図（JSON）を開きます。';
+  cy.autoungrabify(true);
+  { const lg=document.querySelector('.legend'); lg.classList.add('min'); document.getElementById('lgToggle').textContent='凡例 ▸'; }   // 図を広く見せるため、凡例はたたんで始める
+  syncPatientLock=function(){};                      // 閲覧専用：左の入力パネルは使わない
+  const fileIn=document.getElementById('vFile');
+  document.getElementById('vOpenBtn').onclick=()=>fileIn.click();
+  fileIn.addEventListener('change',e=>{ vOpenFiles([...e.target.files]); e.target.value=''; });
+  document.getElementById('vFileSel').onchange=e=>vSelect(+e.target.value);
+  document.getElementById('vFirst').onclick=()=>{ vStop(); vShow(0); };
+  document.getElementById('vPrev').onclick=()=>{ vStop(); vShow(V.idx-1); };
+  document.getElementById('vNext').onclick=()=>{ vStop(); vShow(V.idx+1,true); };
+  document.getElementById('vLast').onclick=()=>{ vStop(); vShow(V.file?V.file.frames.length-1:0); };
+  document.getElementById('vPlay').onclick=vPlay;
+  document.getElementById('vSlider').oninput=e=>{ vStop(); vShow(+e.target.value); };
+  document.getElementById('vSpeed').onchange=e=>{ V.speed=+e.target.value; };
+  document.getElementById('vList').addEventListener('click',e=>{ const li=e.target.closest('li[data-i]'); if(li){ vStop(); vShow(+li.dataset.i); } });
+  document.addEventListener('keydown',e=>{
+    if(!V.file||e.ctrlKey||e.metaKey||e.altKey) return;
+    const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT')) return;   // スライダー操作中は、スライダー自身の矢印キーに任せる
+    if(e.key==='ArrowRight'){ vStop(); vShow(V.idx+1,true); e.preventDefault(); }
+    else if(e.key==='ArrowLeft'){ vStop(); vShow(V.idx-1); e.preventDefault(); }
+    else if(e.key===' '){ vPlay(); e.preventDefault(); }
+    else if(e.key==='Home'){ vStop(); vShow(0); e.preventDefault(); }
+    else if(e.key==='End'){ vStop(); vShow(V.file.frames.length-1); e.preventDefault(); }
+  });
+  window.addEventListener('dragover',e=>e.preventDefault());
+  window.addEventListener('drop',e=>{ e.preventDefault(); const fs=[...(e.dataTransfer.files||[])]; if(fs.length) vOpenFiles(fs); });
+  vUI(); refresh();
+}
+if(VIEWER) vInit();
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&COACH.active&&!suppModal.classList.contains('on')) coachEnd('esc'); });
 window.addEventListener('resize',()=>{ if(COACH.active){ coachFitView(); coachLayout(); } });
 
